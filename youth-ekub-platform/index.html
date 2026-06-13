@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="iqqub — Youth-driven modern Ekub platform for transparent, community-based rotating savings and trust.">
+<meta name="theme-color" content="#D4AF37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<title>iqqub — Modern Rotating Savings & Trust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="motion.min.js"></script>
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-glow: rgba(212, 175, 55, 0.3);
+    --gold-dark: #8c701d;
+    --gold-light: #f3df8a;
+    --dark-bg: #0b0b0d;
+    --card-bg: rgba(25, 25, 30, 0.65);
+    --card-border: rgba(212, 175, 55, 0.15);
+    --card-border-focus: rgba(212, 175, 55, 0.45);
+    --text-main: #f0f0f5;
+    --text-muted: #8e8e9f;
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.1);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.1);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.1);
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--dark-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Decorative Background Glows */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -10%;
+    left: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -10%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* App Shell — responsive: mobile=centered, desktop=sidebar+content */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Desktop Sidebar Nav (hidden on mobile) */
+  .sidebar-nav {
+    display: none;
+    width: 260px;
+    flex-shrink: 0;
+    background: rgba(15, 15, 18, 0.98);
+    border-right: 1px solid rgba(212, 175, 55, 0.1);
+    padding: 32px 0;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 60;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px 32px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1.5px solid var(--gold);
+  }
+
+  .sidebar-brand-text {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 1px;
+  }
+
+  .sidebar-brand-text span { color: var(--gold); }
+
+  .sidebar-links {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 12px;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .sidebar-link:hover {
+    background: rgba(212, 175, 55, 0.05);
+    color: var(--text-main);
+  }
+
+  .sidebar-link.active {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: rgba(212, 175, 55, 0.2);
+    color: var(--gold);
+  }
+
+  .sidebar-link svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .sidebar-footer strong { color: var(--gold-light); }
+
+  /* App Container */
+  .app-container {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: rgba(15, 15, 18, 0.95);
+    border-left: 1px solid rgba(255, 255, 255, 0.03);
+    border-right: 1px solid rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 90px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    width: 100%;
+  }
+
+  /* ── DESKTOP RESPONSIVE ── */
+  @media (min-width: 768px) {
+    .sidebar-nav {
+      display: flex;
+    }
+
+    .app-container {
+      max-width: 100%;
+      margin-left: 260px;
+      border: none;
+      box-shadow: none;
+      padding-bottom: 24px;
+    }
+
+    .bottom-nav {
+      display: none !important;
+    }
+
+    .fab {
+      bottom: 32px;
+      right: 32px;
+    }
+
+    .welcome-cta {
+      position: relative;
+      max-width: 100%;
+      padding: 20px 0 0;
+      background: none;
+    }
+
+    .page {
+      padding: 32px 40px;
+      max-width: 960px;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .actions-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .balance-card {
+      max-width: 500px;
+    }
+
+    .welcome-hero {
+      padding: 80px 40px 48px;
+    }
+
+    .welcome-body {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    #page-welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-sheet {
+      max-width: 520px;
+      margin: 0 auto;
+      border-radius: 24px 24px 0 0;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .page {
+      max-width: 1100px;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .actions-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+  }
+
+  /* ── PAGES ── */
+  .page {
+    display: none;
+    padding: 24px 20px;
+  }
+
+  .page.active {
+    display: block;
+  }
+
+  /* Motion-animated stagger children */
+  .motion-item {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* Logo pulse ring */
+  @keyframes goldPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(212,175,55,0.5), 0 10px 30px rgba(212,175,55,0.3); }
+    70%  { box-shadow: 0 0 0 16px rgba(212,175,55,0), 0 10px 30px rgba(212,175,55,0.3); }
+    100% { box-shadow: 0 0 0 0 rgba(212,175,55,0), 0 10px 30px rgba(212,175,55,0.3); }
+  }
+
+  .logo-img.animated {
+    animation: goldPulse 2.4s ease-out infinite;
+  }
+
+  /* Spinning wheel glow pulse */
+  @keyframes wheelGlow {
+    0%,100% { box-shadow: 0 0 24px rgba(212,175,55,0.4), 0 0 0 6px rgba(25,25,30,0.8); }
+    50%      { box-shadow: 0 0 40px rgba(212,175,55,0.7), 0 0 0 6px rgba(25,25,30,0.8); }
+  }
+  #wheel-canvas.spinning { animation: wheelGlow 0.6s ease-in-out infinite; }
+
+  /* Nav active indicator slide */
+  .nav-tab {
+    position: relative;
+  }
+  .nav-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  /* ── WELCOME PAGE ── */
+  #page-welcome {
+    padding: 0;
+    background: linear-gradient(180deg, #121216 0%, var(--dark-bg) 100%);
+  }
+
+  .welcome-hero {
+    padding: 60px 24px 40px;
+    text-align: center;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+    background: radial-gradient(ellipse at center, rgba(25, 25, 30, 0.8) 0%, rgba(11, 11, 13, 0.9) 100%);
+  }
+
+  .logo-img {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    border-radius: 30px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 10px 30px var(--gold-glow);
+    object-fit: cover;
+  }
+
+  .welcome-title {
+    font-family: 'Cinzel', serif;
+    font-size: 38px;
+    color: var(--text-main);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-weight: 800;
+  }
+
+  .welcome-title span {
+    color: var(--gold);
+  }
+
+  .welcome-tagline {
+    font-size: 13px;
+    color: var(--gold-light);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .welcome-sub {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .welcome-body {
+    padding: 30px 24px 120px;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 1px;
+  }
+
+  .info-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(12px);
+  }
+
+  .info-box p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-main);
+    margin-bottom: 12px;
+  }
+
+  .source-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--gold-light);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+  }
+
+  /* Benefits Cards */
+  .benefit-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .benefit-card:hover {
+    border-color: var(--card-border-focus);
+    transform: translateY(-2px);
+  }
+
+  .benefit-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold-dark) 0%, #1e1e24 100%);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .benefit-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+
+  .benefit-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  /* Fixed CTA Area */
+  .welcome-cta {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    padding: 20px 24px 30px;
+    background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 13, 0.95) 30%);
+    z-index: 10;
+  }
+
+  .btn-gold {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(90deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+    color: #0b0b0d;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 20px var(--gold-glow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-gold:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 24px rgba(212, 175, 55, 0.5);
+  }
+
+  .btn-gold:active {
+    transform: scale(0.98);
+  }
+
+  /* ── MAIN APP INTERFACE ── */
+  /* Top Nav / Branding Header */
+  .app-header {
+    background: linear-gradient(180deg, #121216 0%, rgba(15, 15, 18, 0.8) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+
+  .app-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-logo img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+  }
+
+  .app-logo-text {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: var(--text-main);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .app-logo-text span {
+    color: var(--gold);
+  }
+
+  .btn-about {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-about:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Wallet Balance Card */
+  .balance-card {
+    background: linear-gradient(135deg, rgba(35, 30, 25, 0.9) 0%, rgba(20, 18, 15, 0.9) 100%);
+    border: 1px solid var(--gold-glow);
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .bal-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .bal-amount {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text-main);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .bal-currency {
+    font-size: 18px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .bal-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 16px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .stat-dot.in { background: var(--success); }
+  .stat-dot.out { background: var(--warning); }
+
+  /* ── SECTION LABELS & TILES ── */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .sec-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+  }
+
+  .sec-link {
+    font-size: 12px;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* People/Members Row */
+  .people-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    scrollbar-width: none;
+  }
+
+  .people-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .person-avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .person-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-main);
+    transition: all 0.2s;
+  }
+
+  .person-avatar-wrap.active .person-avatar {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+    color: var(--gold-light);
+    box-shadow: 0 0 12px var(--gold-glow);
+  }
+
+  .person-avatar.add-btn {
+    border-style: dashed;
+    border-color: rgba(212, 175, 55, 0.5);
+    color: var(--gold);
+  }
+
+  .person-avatar.add-btn:hover {
+    background: rgba(212, 175, 55, 0.05);
+  }
+
+  .person-name {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .person-avatar-wrap.active .person-name {
+    color: var(--gold-light);
+  }
+
+  /* Grid of Summary Stats */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .sum-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .sum-card-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .sum-card-val {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .sum-card-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Quick Actions Grid */
+  .actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .action-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .action-btn:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+
+  .action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .action-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .action-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── GROUPS LIST ── */
+  .group-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .group-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .group-status-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  .group-status-badge.active {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .group-status-badge.pending {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .group-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .group-detail-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .group-detail-row span strong {
+    color: var(--text-main);
+  }
+
+  .group-members-avatars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .memb-avatar-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #25252a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* ── TRANSACTION LEDGER ── */
+  .tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tx-item {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .tx-item:hover {
+    border-color: var(--card-border-focus);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .tx-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  .tx-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tx-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tx-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge-tx-type {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tx-right {
+    text-align: right;
+  }
+
+  .tx-amount {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .tx-amount.income { color: var(--success); }
+  .tx-amount.expense { color: var(--warning); }
+  .tx-amount.transfer { color: var(--gold-light); }
+
+  .tx-date {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Status flags inside lists */
+  .tx-status-indicator {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  .tx-status-indicator.pending {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+  .tx-status-indicator.approved {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  /* Empty State styling */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  /* Filters */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .filter-tab.active {
+    background: var(--gold);
+    color: #0b0b0d;
+    border-color: var(--gold);
+    box-shadow: 0 2px 10px var(--gold-glow);
+  }
+
+  /* ── LOTTERY WHEEL / DRAW PAGE ── */
+  .draw-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 20px 0;
+  }
+
+  #wheel-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 6px solid var(--gold);
+    box-shadow: 0 0 24px var(--gold-glow), 0 0 0 6px rgba(25, 25, 30, 0.8);
+  }
+
+  /* Wheel Pointer Arrow */
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    left: calc(50% - 15px);
+    width: 30px;
+    height: 30px;
+    z-index: 10;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+  }
+
+  .wheel-pointer::before {
+    content: '';
+    display: block;
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 25px solid var(--gold);
+  }
+
+  .draw-info-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 16px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .draw-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── INTERACTIVE POPUPS (MODALS) ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: #121216;
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--card-border);
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 20px 40px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    animation: slideSheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideSheetUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: var(--gold-light);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .modal-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Forms & Input Elements */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .form-control {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .form-control:focus {
+    border-color: var(--gold);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+  }
+
+  /* Currency Input Wrapper */
+  .input-currency-wrap {
+    position: relative;
+  }
+
+  .input-currency-prefix {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .input-currency-wrap .form-control {
+    padding-left: 54px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  /* File Upload Preview Card */
+  .upload-box {
+    border: 2px dashed var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    position: relative;
+    background: rgba(255, 255, 255, 0.01);
+  }
+
+  .upload-box:hover {
+    border-color: var(--gold);
+  }
+
+  .upload-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .upload-text {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .upload-preview {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 10px;
+    display: none;
+    margin-top: 10px;
+  }
+
+  /* Member selection list inside Modal */
+  .member-list-selectable {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+
+  .member-select-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .member-select-item.selected {
+    border-color: var(--gold);
+    background: var(--gold-glow);
+  }
+
+  /* ── NOTIFICATION TOAST ── */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #121216;
+    border: 1px solid var(--gold);
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.8);
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── BOTTOM NAV BAR ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(18, 18, 22, 0.95);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 10px 10px 24px;
+    z-index: 50;
+  }
+
+  .nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  .nav-tab.active {
+    color: var(--gold);
+  }
+
+  .nav-icon-svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    transition: transform 0.2s;
+  }
+
+  .nav-tab:active .nav-icon-svg {
+    transform: scale(0.9);
+  }
+
+  /* Floating Action Button (Quick Add) */
+  .fab {
+    position: fixed;
+    bottom: 90px;
+    right: calc(50% - 210px);
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px var(--gold-glow);
+    color: #0b0b0d;
+    font-size: 24px;
+    z-index: 45;
+    transition: all 0.2s;
+  }
+
+  .fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(212, 175, 55, 0.5);
+  }
+
+  .fab:active {
+    transform: scale(0.95);
+  }
+
+  /* Confetti overlay canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    pointer-events: none;
+    display: none;
+  }
+
+  /* Custom utility tabs inside modal */
+  .modal-tab-headers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+
+  .modal-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .modal-tab-btn.active {
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--gold-light);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- Desktop Sidebar Navigation -->
+<nav class="sidebar-nav" id="sidebar-nav">
+  <div class="sidebar-brand">
+    <img src="logo.png" alt="iqqub" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2242%22 height=%2242%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230b0b0d%22 rx=%2212%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Cinzel%22 font-size=%2220%22 fill=%22%23D4AF37%22 font-weight=%22bold%22>i</text></svg>'">
+    <div class="sidebar-brand-text">iq<span>qub</span></div>
+  </div>
+  <div class="sidebar-links">
+    <div class="sidebar-link active" data-view="dashboard" onclick="goToView('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      Dashboard
+    </div>
+    <div class="sidebar-link" data-view="groups" onclick="goToView('groups')">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      Groups
+    </div>
+    <div class="sidebar-link" data-view="ledger" onclick="goToView('ledger')">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      Ledger
+    </div>
+    <div class="sidebar-link" data-view="profile" onclick="goToView('profile')">
+      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      Draw Wheel
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <strong>iqqub v1.0</strong><br>
+    Rotating Savings & Trust<br>
+    © 2026 All rights reserved
+  </div>
+</nav>
+
+<div class="app-shell">
+<div class="app-container">
+
+  <!-- ══════════════════════════════════
+       WELCOME & MISSION PAGE
+       ══════════════════════════════════ -->
+  <div id="page-welcome" class="page active">
+    <div class="welcome-hero">
+      <img src="logo.png" class="logo-img" alt="iqqub Logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230b0b0d%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Cinzel%22 font-size=%2250%22 fill=%22%23D4AF37%22 font-weight=%22bold%22>1</text></svg>'">
+      <h1 class="welcome-title">iq<span>qub</span></h1>
+      <p class="welcome-tagline">Rotating Savings & Trust</p>
+      <p class="welcome-sub">Fostering financial discipline, community opportunities, and transparent group savings for the next generation.</p>
+    </div>
+
+    <div class="welcome-body">
+      <h2 class="section-title">
+        <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        What is an Ekub?
+      </h2>
+      <div class="info-box">
+        <p>Ekub (ዕቁብ) is a traditional, trust-based savings network where members commit to saving a set sum periodically. In each cycle, a lottery selection distributes the pooled funds to one member until everyone has won.</p>
+        <p>This provides access to zero-interest lump sum capital, serving as a social security safety net and a bootstrap loan mechanism.</p>
+        <div class="source-tags">
+          <span class="tag">Financial Discipline</span>
+          <span class="tag">Zero-Interest Loans</span>
+          <span class="tag">Traditional Trust</span>
+        </div>
+      </div>
+
+      <h2 class="section-title">
+        <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M12 11.55C9.64 9.35 6.48 8 3 8v11c3.48 0 6.64 1.35 9 3.55 2.36-2.2 5.52-3.55 9-3.55V8c-3.48 0-6.64 1.35-9 3.55zM12 2c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/></svg>
+        Why Youth should join
+      </h2>
+
+      <div class="benefit-card">
+        <div class="benefit-icon">📈</div>
+        <div>
+          <h3 class="benefit-title">Teaches Saving Discipline</h3>
+          <p class="benefit-desc">Periodic commitments act as forced savings, instilling structured wealth-building habits early.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon">💼</div>
+        <div>
+          <h3 class="benefit-title">Collateral-Free Capital</h3>
+          <p class="benefit-desc">Provides startup funds for entrepreneurship, bypassing institutional credit bottlenecks.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon">🤝</div>
+        <div>
+          <h3 class="benefit-title">Strengthens Community Trust</h3>
+          <p class="benefit-desc">Cultivates networks of accountability and connects young savers with older financial mentors.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="welcome-cta">
+      <button class="btn-gold" onclick="goToView('dashboard')">
+        Enter the App
+        <svg style="width:20px;height:20px;fill:currentColor" viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21 12l-8.15-8.15-1.42 1.42L16.86 11H5v2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       DASHBOARD PAGE
+       ══════════════════════════════════ -->
+  <div id="page-dashboard" class="page">
+    <div class="balance-card">
+      <div class="bal-title">Your Total Savings Pool</div>
+      <div class="bal-amount">
+        <span class="bal-currency">ETB</span>
+        <span id="display-wallet-balance">0.00</span>
+      </div>
+      <div class="bal-stats">
+        <div class="stat-pill">
+          <span class="stat-dot in"></span>
+          <span id="display-stat-in">In: ETB 0.00</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot out"></span>
+          <span id="display-stat-out">Out: ETB 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="sec-label">My active groups</div>
+    </div>
+    <div id="dashboard-groups-list">
+      <!-- Generated via JS -->
+    </div>
+
+    <div class="section-header" style="margin-top: 10px;">
+      <div class="sec-label">Quick Actions</div>
+    </div>
+    <div class="actions-grid">
+      <button class="action-btn" onclick="openPaymentModal()">
+        <div class="action-icon">📥</div>
+        <div>
+          <div class="action-label">Make Deposit</div>
+          <div class="action-desc">Submit group contribution</div>
+        </div>
+      </button>
+      <button class="action-btn" onclick="openCreateGroupModal()">
+        <div class="action-icon">➕</div>
+        <div>
+          <div class="action-label">Create Group</div>
+          <div class="action-desc">Start new savings cycle</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="section-header">
+      <div class="sec-label">Pending Approval Hub</div>
+      <span class="sec-link" id="pending-badge" style="background:var(--warning-bg);color:var(--warning);padding:3px 8px;border-radius:10px;font-size:10px;display:none;">0 actions</span>
+    </div>
+    <div id="dashboard-pending-list" style="margin-bottom: 20px;">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       GROUPS DIRECTORY PAGE
+       ══════════════════════════════════ -->
+  <div id="page-groups" class="page">
+    <div class="section-header">
+      <div class="sec-label">Group Directories</div>
+      <button class="btn-about" onclick="openJoinGroupModal()">Join via Code</button>
+    </div>
+
+    <div id="groups-directory-list">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       LEDGER PAGE
+       ══════════════════════════════════ -->
+  <div id="page-ledger" class="page">
+    <div class="section-header">
+      <div class="sec-label">Ledger Directory</div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setTxFilter(this, 'all')">All Transactions</button>
+      <button class="filter-tab" onclick="setTxFilter(this, 'deposit')">Deposits</button>
+      <button class="filter-tab" onclick="setTxFilter(this, 'payout')">Payouts</button>
+    </div>
+
+    <div class="tx-list" id="ledger-tx-list">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       PROFILE / DRAW SETTINGS PAGE
+       ══════════════════════════════════ -->
+  <div id="page-profile" class="page">
+    <div class="section-header">
+      <div class="sec-label">Member Profiles</div>
+    </div>
+
+    <div class="info-box" style="display:flex;align-items:center;gap:16px;">
+      <div class="person-avatar" style="width:64px;height:64px;font-size:24px;border-color:var(--gold);color:var(--gold-light)" id="profile-initials">US</div>
+      <div>
+        <h3 style="font-size:18px;font-weight:700;" id="profile-name">Loading...</h3>
+        <p style="font-size:12px;color:var(--gold-light);" id="profile-role">Organizer</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="sec-label">Switch Active Member Profile</div>
+    </div>
+    <div class="people-row" id="profile-switch-row">
+      <!-- Generated via JS -->
+    </div>
+
+    <div class="section-header">
+      <div class="sec-label">Lottery Draw Engine</div>
+    </div>
+    
+    <div class="draw-container">
+      <div class="form-group" style="width:100%;">
+        <label class="form-label">Select group to Draw</label>
+        <select class="form-control" id="draw-group-select" onchange="setupWheelForSelectedGroup()">
+          <!-- Populated by JS -->
+        </select>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="280" height="280"></canvas>
+      </div>
+
+      <div class="draw-info-box">
+        <h4 id="wheel-status-name" style="font-weight:700;color:var(--gold-light);margin-bottom:4px;">Ready to Spin</h4>
+        <p class="draw-desc" id="wheel-status-desc">Select an active group and click spin to determine the cycle winner.</p>
+      </div>
+
+      <button class="btn-gold" id="btn-spin-wheel" onclick="spinWheel()" style="margin-top:10px;">
+        🔮 Spin Lottery Draw Wheel
+      </button>
+    </div>
+  </div>
+
+  <!-- ── FLOATING ACTION BUTTON ── -->
+  <button class="fab" onclick="openPaymentModal()">＋</button>
+
+  <!-- ── BOTTOM NAVIGATION ── -->
+  <nav class="bottom-nav">
+    <div class="nav-tab active" onclick="goToView('dashboard')">
+      <svg class="nav-icon-svg" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <div>Dashboard</div>
+    </div>
+    <div class="nav-tab" onclick="goToView('groups')">
+      <svg class="nav-icon-svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 1.34 5 3s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <div>Groups</div>
+    </div>
+    <div class="nav-tab" onclick="goToView('ledger')">
+      <svg class="nav-icon-svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0 4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0 4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1z"/></svg>
+      <div>Ledger</div>
+    </div>
+    <div class="nav-tab" onclick="goToView('profile')">
+      <svg class="nav-icon-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.9-2 1.81-2.9l1.24-1.25c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+      <div>Draw & Profile</div>
+    </div>
+  </nav>
+
+</div>
+
+
+<!-- ══════════════════════════════════
+     MODAL sheets
+     ══════════════════════════════════ -->
+
+<!-- MODAL: CREATE GROUP -->
+<div class="modal-backdrop" id="modal-create-group" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Create New Ekub Group</h3>
+    <p class="modal-subtitle">Configure rules and cycles for your community circle</p>
+
+    <div class="form-group">
+      <label class="form-label">Group Name</label>
+      <input type="text" class="form-control" id="cg-name" placeholder="e.g. Merkato Pioneers">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Periodic Contribution</label>
+      <div class="input-currency-wrap">
+        <span class="input-currency-prefix">ETB</span>
+        <input type="number" class="form-control" id="cg-amount" placeholder="1000" min="50">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Cycle Interval</label>
+      <select class="form-control" id="cg-interval">
+        <option value="daily">Daily Cycle</option>
+        <option value="weekly" selected>Weekly Cycle</option>
+        <option value="monthly">Monthly Cycle</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Maximum Members limit</label>
+      <input type="number" class="form-control" id="cg-limit" value="10" min="2" max="30">
+    </div>
+
+    <button class="btn-gold" style="margin-top:20px;" onclick="submitCreateGroup()">Create Circle ✓</button>
+  </div>
+</div>
+
+<!-- MODAL: JOIN GROUP -->
+<div class="modal-backdrop" id="modal-join-group" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Join Existing Ekub Circle</h3>
+    <p class="modal-subtitle">Enter the unique code shared by your organizer</p>
+
+    <div class="form-group">
+      <label class="form-label">Group Access Code</label>
+      <input type="text" class="form-control" id="jg-code" placeholder="e.g. QUB-927A" style="text-transform:uppercase">
+    </div>
+
+    <button class="btn-gold" style="margin-top:20px;" onclick="submitJoinGroup()">Verify & Join Circle ✓</button>
+  </div>
+</div>
+
+<!-- MODAL: SUBMIT DEPOSIT/PAYMENT -->
+<div class="modal-backdrop" id="modal-payment" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Make Group Deposit</h3>
+    <p class="modal-subtitle">Submit payment verification receipt to group organizer</p>
+
+    <div class="form-group">
+      <label class="form-label">Select savings group</label>
+      <select class="form-control" id="pay-group-select">
+        <!-- Generated dynamically -->
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Deposit Amount (ETB)</label>
+      <div class="input-currency-wrap">
+        <span class="input-currency-prefix">ETB</span>
+        <input type="number" class="form-control" id="pay-amount" readonly>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Gateway Receipt Screenshot</label>
+      <div class="upload-box" onclick="triggerFileInput('pay-file')">
+        <span class="upload-icon">📷</span>
+        <span class="upload-text" id="upload-txt">Click to browse or take screen capture</span>
+        <input type="file" id="pay-file" style="display:none" accept="image/*" onchange="handleFileSelect(event)">
+        <img class="upload-preview" id="pay-preview">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Transaction Reference / Reference Code</label>
+      <input type="text" class="form-control" id="pay-ref" placeholder="e.g. TXN987216A">
+    </div>
+
+    <button class="btn-gold" style="margin-top:20px;" onclick="submitPayment()">Submit for Verification ✓</button>
+  </div>
+</div>
+
+<!-- MODAL: TRANSACTION DETAIL MODAL -->
+<div class="modal-backdrop" id="modal-tx-detail" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Transaction Audit Record</h3>
+    <p class="modal-subtitle">Detailed log of this circular flow event</p>
+
+    <div class="info-box" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Type</span>
+        <span id="dtx-type" style="font-size:12px;font-weight:700;text-transform:uppercase;">Deposit</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Amount</span>
+        <span id="dtx-amount" style="font-size:16px;font-weight:700;color:var(--gold);">ETB 0.00</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Sender Name</span>
+        <span id="dtx-user" style="font-size:12px;font-weight:600;">Dawit A.</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Savings Circle</span>
+        <span id="dtx-group" style="font-size:12px;font-weight:600;">Pioneers</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Status</span>
+        <span id="dtx-status" class="tx-status-indicator">Approved</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted" style="font-size:12px;">Timestamp</span>
+        <span id="dtx-date" style="font-size:12px;">June 6, 2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span class="text-muted" style="font-size:12px;">Ref Code</span>
+        <span id="dtx-ref" style="font-size:12px;font-family:monospace;">MOCK-REF-712</span>
+      </div>
+    </div>
+
+    <label class="form-label" id="dtx-image-label">Uploaded Payment Receipt</label>
+    <div style="background:rgba(255,255,255,0.02);border:1px solid var(--card-border);border-radius:16px;padding:10px;text-align:center;">
+      <img id="dtx-image" style="max-width:100%;max-height:220px;border-radius:8px;object-fit:contain;" alt="Payment receipt screenshot">
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT LOGIC ENGINE
+     ══════════════════════════════════ -->
+<script>
+// Web Audio API tick synthesize
+let audioCtx = null;
+function playTickSound(frequency = 600, duration = 0.05, type = "sine") {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
+    let osc = audioCtx.createOscillator();
+    let gainNode = audioCtx.createGain();
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+    
+    gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {
+    console.log("Audio not supported or blocked: ", e);
+  }
+}
+
+// ── MOCK DATA & STATE ENGINE ──
+let state = {
+  activeUser: 'Tigist H.', // Defaults to Organizer
+  walletBalance: 0,
+  selectedTxFilter: 'all',
+  
+  users: [
+    { name: 'Tigist H.', role: 'Organizer' },
+    { name: 'Dawit A.', role: 'Member' },
+    { name: 'Selam B.', role: 'Member' },
+    { name: 'Helen Y.', role: 'Treasurer' },
+    { name: 'Abebe K.', role: 'Member' }
+  ],
+
+  groups: [
+    {
+      id: 'QUB-78A1',
+      name: 'Merkato Tech Pioneers',
+      amount: 1500,
+      interval: 'weekly',
+      maxMembers: 6,
+      members: ['Tigist H.', 'Dawit A.', 'Selam B.', 'Helen Y.'],
+      payoutsClaimed: ['Dawit A.'], // members who won
+      organizer: 'Tigist H.',
+      status: 'active',
+      joinCode: 'QUB-78A1'
+    },
+    {
+      id: 'QUB-90E4',
+      name: 'Bole Youth Startup Fund',
+      amount: 3000,
+      interval: 'monthly',
+      maxMembers: 10,
+      members: ['Tigist H.', 'Dawit A.', 'Abebe K.'],
+      payoutsClaimed: [],
+      organizer: 'Helen Y.',
+      status: 'active',
+      joinCode: 'QUB-90E4'
+    }
+  ],
+
+  transactions: [
+    {
+      id: 'tx-1',
+      groupId: 'QUB-78A1',
+      groupName: 'Merkato Tech Pioneers',
+      user: 'Dawit A.',
+      amount: 1500,
+      type: 'deposit',
+      status: 'approved',
+      refCode: 'TLB-89712',
+      date: '28 May 2026',
+      receiptUrl: 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22 viewBox=%220 0 300 400%22><rect width=%22300%22 height=%22400%22 fill=%22%2325252a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Outfit%22 font-size=%2216%22 fill=%22%23D4AF37%22>TELEBIRR RECEIPT: APPROVED</text></svg>'
+    },
+    {
+      id: 'tx-2',
+      groupId: 'QUB-78A1',
+      groupName: 'Merkato Tech Pioneers',
+      user: 'Tigist H.',
+      amount: 1500,
+      type: 'deposit',
+      status: 'approved',
+      refCode: 'CHP-9076',
+      date: '29 May 2026',
+      receiptUrl: 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22 viewBox=%220 0 300 400%22><rect width=%22300%22 height=%22400%22 fill=%22%2325252a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Outfit%22 font-size=%2216%22 fill=%22%23D4AF37%22>CHAPA RECEIPT: APPROVED</text></svg>'
+    },
+    {
+      id: 'tx-3',
+      groupId: 'QUB-78A1',
+      groupName: 'Merkato Tech Pioneers',
+      user: 'Dawit A.',
+      amount: 4500,
+      type: 'payout',
+      status: 'approved',
+      refCode: 'CYCLE-DRAW-1',
+      date: '30 May 2026',
+      receiptUrl: ''
+    }
+  ],
+
+  pendingPayments: [
+    {
+      id: 'pend-1',
+      groupId: 'QUB-78A1',
+      groupName: 'Merkato Tech Pioneers',
+      user: 'Selam B.',
+      amount: 1500,
+      refCode: 'TLB-21876',
+      date: '06 Jun 2026',
+      receiptUrl: 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22 viewBox=%220 0 300 400%22><rect width=%22300%22 height=%22400%22 fill=%22%2325252a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Outfit%22 font-size=%2216%22 fill=%22%23D4AF37%22>PENDING APPROVAL: REF TLB-21876</text></svg>'
+    }
+  ]
+};
+
+// ── MOTION ANIMATION HELPERS ──
+const { animate, stagger } = window.Motion || window.motion || {};
+
+function motionFadeIn(elements, delayOffset = 0) {
+  if (!animate || !elements || elements.length === 0) return;
+  animate(
+    elements,
+    { opacity: [0, 1], y: [20, 0] },
+    { duration: 0.4, delay: stagger ? stagger(0.07, { start: delayOffset }) : 0, easing: [0.22, 1, 0.36, 1] }
+  );
+}
+
+function motionPageIn(pageEl) {
+  if (!animate || !pageEl) return;
+  animate(pageEl, { opacity: [0, 1], y: [14, 0] }, { duration: 0.35, easing: [0.22, 1, 0.36, 1] });
+}
+
+function motionCountUp(el, targetVal, duration = 0.8) {
+  if (!animate || !el) { el.textContent = targetVal.toLocaleString('en-ET', {minimumFractionDigits:2,maximumFractionDigits:2}); return; }
+  const start = parseFloat(el.textContent.replace(/,/g, '')) || 0;
+  animate(start, targetVal, {
+    duration,
+    easing: [0.22, 1, 0.36, 1],
+    onUpdate: v => el.textContent = v.toLocaleString('en-ET', {minimumFractionDigits:2,maximumFractionDigits:2})
+  });
+}
+
+// ── CORE LIFECYCLE ──
+window.onload = function() {
+  loadFromLocalStorage();
+  syncDOM();
+  setupWheelForSelectedGroup();
+  // Animate welcome page on load
+  const logo = document.querySelector('.logo-img');
+  if (logo) logo.classList.add('animated');
+  const heroEls = document.querySelectorAll('.welcome-hero > *, .welcome-body > *');
+  motionFadeIn(heroEls, 0.1);
+};
+
+function saveToLocalStorage() {
+  localStorage.setItem('iqqub_state_data', JSON.stringify(state));
+}
+
+function loadFromLocalStorage() {
+  const data = localStorage.getItem('iqqub_state_data');
+  if (data) {
+    try {
+      state = JSON.parse(data);
+    } catch(e) {
+      console.log('Using default state data');
+    }
+  }
+}
+
+// ── ROUTER/NAVIGATION VIEW ENGINE ──
+function goToView(viewId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const targetPage = document.getElementById('page-' + viewId);
+  if (targetPage) {
+    targetPage.classList.add('active');
+    motionPageIn(targetPage);
+  }
+
+  document.querySelectorAll('.bottom-nav .nav-tab').forEach((tab, index) => {
+    tab.classList.remove('active');
+    const mapping = ['dashboard', 'groups', 'ledger', 'profile'];
+    if (mapping[index] === viewId) {
+      tab.classList.add('active');
+      // Bounce the icon
+      if (animate) animate(tab.querySelector('.nav-icon-svg'), { scale: [1, 1.3, 1] }, { duration: 0.3, easing: 'ease-out' });
+    }
+  });
+
+  if (viewId === 'profile') setupWheelForSelectedGroup();
+  syncDOM();
+}
+
+function syncDOM() {
+  recalculateWalletBalance();
+  updateHeaderProfileBanner();
+  // Cards will be stagger-animated after render via requestAnimationFrame
+  requestAnimationFrame(() => {
+    const cards = document.querySelectorAll('.group-card, .tx-item, .action-btn, .benefit-card');
+    motionFadeIn(Array.from(cards).filter(el => !el._animated), 0);
+    cards.forEach(el => el._animated = true);
+  });
+
+  // 1. Render Dashboard Groups list
+  const dGroupsList = document.getElementById('dashboard-groups-list');
+  dGroupsList.innerHTML = '';
+  const myGroups = state.groups.filter(g => g.members.includes(state.activeUser));
+
+  if (myGroups.length === 0) {
+    dGroupsList.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><div>No active groups. Join or create one to start saving.</div></div>`;
+  } else {
+    myGroups.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      card.onclick = () => goToView('groups');
+      const payoutOrderText = g.payoutsClaimed.includes(state.activeUser) ? 'Won Payout' : 'Waiting Draw';
+      card.innerHTML = `
+        <span class="group-status-badge active">Active</span>
+        <div class="group-name">${g.name}</div>
+        <div class="group-detail-row">
+          <span>Deposit: <strong>ETB ${g.amount.toLocaleString()}</strong> (${g.interval})</span>
+          <span>Order: <strong>${payoutOrderText}</strong></span>
+        </div>
+        <div class="group-members-avatars">
+          ${g.members.map(m => `<div class="memb-avatar-circle" title="${m}">${getInitials(m)}</div>`).join('')}
+        </div>
+      `;
+      dGroupsList.appendChild(card);
+    });
+  }
+
+  // 2. Render Groups Directory List (Groups tab)
+  const gDirList = document.getElementById('groups-directory-list');
+  gDirList.innerHTML = '';
+  state.groups.forEach(g => {
+    const isMember = g.members.includes(state.activeUser);
+    const card = document.createElement('div');
+    card.className = 'group-card';
+    card.innerHTML = `
+      <span class="group-status-badge ${isMember?'active':'pending'}">${isMember?'My Circle':'Browse'}</span>
+      <div class="group-name">${g.name}</div>
+      <div class="group-detail-row">
+        <span>Required Pool Contribution: <strong>ETB ${g.amount.toLocaleString()}</strong> (${g.interval})</span>
+        <span>Members: <strong>${g.members.length}/${g.maxMembers}</strong></span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <div class="group-members-avatars">
+          ${g.members.map(m => `<div class="memb-avatar-circle" title="${m}">${getInitials(m)}</div>`).join('')}
+        </div>
+        ${isMember ? `<span style="font-size:11px;color:var(--gold);font-weight:700;">Code: ${g.joinCode}</span>` : `<button class="btn-about" onclick="joinGroupDirect('${g.id}')">Join Circle</button>`}
+      </div>
+    `;
+    gDirList.appendChild(card);
+  });
+
+  // 3. Render Dashboard Pending Approvals
+  const dPendList = document.getElementById('dashboard-pending-list');
+  dPendList.innerHTML = '';
+  // Show all pending approvals if active user is group organizer of that group
+  const pendingActions = state.pendingPayments.filter(p => {
+    const groupObj = state.groups.find(g => g.id === p.groupId);
+    return groupObj && groupObj.organizer === state.activeUser;
+  });
+
+  const pBadge = document.getElementById('pending-badge');
+  if (pendingActions.length > 0) {
+    pBadge.textContent = `${pendingActions.length} Actions`;
+    pBadge.style.display = 'inline-block';
+
+    pendingActions.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'tx-item';
+      card.innerHTML = `
+        <div class="tx-avatar">${getInitials(p.user)}</div>
+        <div class="tx-content">
+          <div class="tx-title">${p.user} paid to ${p.groupName}</div>
+          <div class="tx-meta">Ref: ${p.refCode} <span class="tx-status-indicator pending">Review</span></div>
+        </div>
+        <div class="tx-right" style="display:flex;gap:6px;align-items:center;">
+          <div class="tx-amount income" style="margin-right:8px;">ETB ${p.amount}</div>
+          <button class="btn-about" style="background:var(--success-bg);color:var(--success);border-color:rgba(16,185,129,0.3)" onclick="approvePayment('${p.id}', event)">Approve</button>
+          <button class="btn-about" style="background:var(--danger-bg);color:var(--danger);border-color:rgba(239,68,68,0.3)" onclick="rejectPayment('${p.id}', event)">Reject</button>
+        </div>
+      `;
+      card.onclick = () => viewReceiptDetail(p);
+      dPendList.appendChild(card);
+    });
+  } else {
+    pBadge.style.display = 'none';
+    dPendList.innerHTML = `<div class="empty-state" style="padding:15px; border: 1px dashed rgba(255,255,255,0.05); border-radius:16px;">
+      <div style="font-size:12px;color:var(--text-muted)">No pending payment approvals to display.</div>
+    </div>`;
+  }
+
+  // 4. Render Ledger List
+  const lTxList = document.getElementById('ledger-tx-list');
+  lTxList.innerHTML = '';
+  let filteredTxs = state.transactions.filter(t => t.user === state.activeUser || state.groups.find(g => g.id === t.groupId && g.members.includes(state.activeUser)));
+  
+  if (state.selectedTxFilter !== 'all') {
+    filteredTxs = filteredTxs.filter(t => t.type === state.selectedTxFilter);
+  }
+
+  if (filteredTxs.length === 0) {
+    lTxList.innerHTML = `<div class="empty-state"><div class="empty-icon">🪙</div><div>No ledger actions recorded in this scope.</div></div>`;
+  } else {
+    // Show newest first
+    [...filteredTxs].reverse().forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'tx-item';
+      card.onclick = () => viewReceiptDetail(t);
+      const isDeposit = t.type === 'deposit';
+      card.innerHTML = `
+        <div class="tx-avatar">${getInitials(t.user)}</div>
+        <div class="tx-content">
+          <div class="tx-title">${t.user} (${t.groupName})</div>
+          <div class="tx-meta">
+            <span class="badge-tx-type">${t.type}</span>
+            <span>Ref: ${t.refCode || 'N/A'}</span>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${isDeposit ? 'income' : 'expense'}">${isDeposit ? '+' : '-'} ETB ${t.amount.toLocaleString()}</div>
+          <div class="tx-date">${t.date}</div>
+        </div>
+      `;
+      lTxList.appendChild(card);
+    });
+  }
+
+  // 5. Update Profile / Draw group selection dropdown
+  const drawSelect = document.getElementById('draw-group-select');
+  const scrollOffset = drawSelect.selectedIndex; // Keep select index
+  drawSelect.innerHTML = '';
+  // Populate groups user organizes
+  const organizedGroups = state.groups.filter(g => g.organizer === state.activeUser);
+  if (organizedGroups.length === 0) {
+    drawSelect.innerHTML = '<option value="">No circles organized by you</option>';
+  } else {
+    organizedGroups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = `${g.name} (Deposit: ${g.amount})`;
+      drawSelect.appendChild(opt);
+    });
+    if (scrollOffset >= 0 && scrollOffset < organizedGroups.length) {
+      drawSelect.selectedIndex = scrollOffset;
+    }
+  }
+
+  // 6. Profile view switch avatars
+  const profSwitchRow = document.getElementById('profile-switch-row');
+  profSwitchRow.innerHTML = '';
+  state.users.forEach(u => {
+    const wrap = document.createElement('div');
+    wrap.className = `person-avatar-wrap ${state.activeUser === u.name ? 'active' : ''}`;
+    wrap.onclick = () => switchActiveUser(u.name);
+    wrap.innerHTML = `
+      <div class="person-avatar">${getInitials(u.name)}</div>
+      <div class="person-name">${u.name.split(' ')[0]}</div>
+    `;
+    profSwitchRow.appendChild(wrap);
+  });
+}
+
+function recalculateWalletBalance() {
+  const userDeposits = state.transactions.filter(t => t.user === state.activeUser && t.type === 'deposit');
+  const userPayouts = state.transactions.filter(t => t.user === state.activeUser && t.type === 'payout');
+
+  const totalIn = userDeposits.reduce((acc, t) => acc + t.amount, 0);
+  const totalOut = userPayouts.reduce((acc, t) => acc + t.amount, 0);
+  state.walletBalance = totalIn - totalOut;
+
+  // Animated count-up for the main balance number
+  const balEl = document.getElementById('display-wallet-balance');
+  motionCountUp(balEl, state.walletBalance, 0.6);
+  document.getElementById('display-stat-in').textContent = `In: ETB ${totalIn.toLocaleString()}`;
+  document.getElementById('display-stat-out').textContent = `Out: ETB ${totalOut.toLocaleString()}`;
+}
+
+function updateHeaderProfileBanner() {
+  document.getElementById('profile-initials').textContent = getInitials(state.activeUser);
+  document.getElementById('profile-name').textContent = state.activeUser;
+  const userObj = state.users.find(u => u.name === state.activeUser);
+  document.getElementById('profile-role').textContent = userObj ? userObj.role : 'Member';
+}
+
+function switchActiveUser(userName) {
+  state.activeUser = userName;
+  saveToLocalStorage();
+  showToast(`Switched profile to ${userName}`);
+  syncDOM();
+  setupWheelForSelectedGroup();
+}
+
+function getInitials(name) {
+  if (!name) return '??';
+  return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+}
+
+// ── TRANSACTION LEDGER FILTERING ──
+function setTxFilter(element, filterType) {
+  document.querySelectorAll('#page-ledger .filter-tab').forEach(t => t.classList.remove('active'));
+  element.classList.add('active');
+  state.selectedTxFilter = filterType;
+  syncDOM();
+}
+
+// ── MODAL SHEET TOGGLES ──
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function closeModalOnBackdrop(event) {
+  if (event.target === event.currentTarget) {
+    event.currentTarget.classList.remove('open');
+  }
+}
+
+// ── DEPOSIT & RECEIPT ACTIONS ──
+let uploadedImageBase64 = '';
+
+function openPaymentModal() {
+  const payGroupSelect = document.getElementById('pay-group-select');
+  payGroupSelect.innerHTML = '';
+  
+  const myGroups = state.groups.filter(g => g.members.includes(state.activeUser));
+  if (myGroups.length === 0) {
+    showToast('You must join a group first');
+    return;
+  }
+
+  myGroups.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g.id;
+    opt.textContent = g.name;
+    payGroupSelect.appendChild(opt);
+  });
+
+  // Default amount on select change
+  payGroupSelect.onchange = function() {
+    const selectedGroupObj = state.groups.find(g => g.id === this.value);
+    document.getElementById('pay-amount').value = selectedGroupObj ? selectedGroupObj.amount : '';
+  };
+  
+  // Set initial default amount
+  payGroupSelect.onchange();
+
+  // Reset inputs
+  uploadedImageBase64 = '';
+  document.getElementById('pay-preview').style.display = 'none';
+  document.getElementById('pay-ref').value = '';
+  document.getElementById('upload-txt').textContent = 'Click to browse or take screen capture';
+
+  openModal('modal-payment');
+}
+
+function triggerFileInput(id) {
+  document.getElementById(id).click();
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    uploadedImageBase64 = e.target.result;
+    const preview = document.getElementById('pay-preview');
+    preview.src = uploadedImageBase64;
+    preview.style.display = 'block';
+    document.getElementById('upload-txt').textContent = 'Receipt loaded successfully';
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitPayment() {
+  const gId = document.getElementById('pay-group-select').value;
+  const ref = document.getElementById('pay-ref').value.trim();
+  const groupObj = state.groups.find(g => g.id === gId);
+
+  if (!gId || !groupObj) {
+    showToast('Please select a savings circle');
+    return;
+  }
+  if (!ref) {
+    showToast('Please enter receipt reference transaction ID');
+    return;
+  }
+
+  // Create pending payment log
+  const newPend = {
+    id: 'pend-' + Date.now(),
+    groupId: gId,
+    groupName: groupObj.name,
+    user: state.activeUser,
+    amount: groupObj.amount,
+    refCode: ref,
+    date: new Date().toLocaleDateString('en-ET', { day: 'numeric', month: 'short', year: 'numeric' }),
+    receiptUrl: uploadedImageBase64 || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22 viewBox=%220 0 300 400%22><rect width=%22300%22 height=%22400%22 fill=%22%2325252a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Outfit%22 font-size=%2216%22 fill=%22%23D4AF37%22>MOCK ATTACHMENT</text></svg>'
+  };
+
+  state.pendingPayments.push(newPend);
+  saveToLocalStorage();
+  closeModal('modal-payment');
+  showToast('Deposit submitted for Organizer verification!');
+  syncDOM();
+}
+
+function approvePayment(pendId, event) {
+  if (event) event.stopPropagation(); // Avoid opening modal detail trigger
+  
+  const index = state.pendingPayments.findIndex(p => p.id === pendId);
+  if (index === -1) return;
+
+  const item = state.pendingPayments[index];
+  
+  // Create ledger entry
+  const newTx = {
+    id: 'tx-' + Date.now(),
+    groupId: item.groupId,
+    groupName: item.groupName,
+    user: item.user,
+    amount: item.amount,
+    type: 'deposit',
+    status: 'approved',
+    refCode: item.refCode,
+    date: item.date,
+    receiptUrl: item.receiptUrl
+  };
+
+  state.transactions.push(newTx);
+  state.pendingPayments.splice(index, 1);
+  saveToLocalStorage();
+  showToast(`Receipt ${item.refCode} approved!`);
+  syncDOM();
+}
+
+function rejectPayment(pendId, event) {
+  if (event) event.stopPropagation();
+  const index = state.pendingPayments.findIndex(p => p.id === pendId);
+  if (index === -1) return;
+
+  state.pendingPayments.splice(index, 1);
+  saveToLocalStorage();
+  showToast('Deposit request rejected');
+  syncDOM();
+}
+
+function viewReceiptDetail(tx) {
+  document.getElementById('dtx-type').textContent = tx.type;
+  document.getElementById('dtx-amount').textContent = `ETB ${tx.amount.toLocaleString()}`;
+  document.getElementById('dtx-user').textContent = tx.user;
+  document.getElementById('dtx-group').textContent = tx.groupName;
+  document.getElementById('dtx-date').textContent = tx.date;
+  document.getElementById('dtx-ref').textContent = tx.refCode || 'N/A';
+  
+  const statusInd = document.getElementById('dtx-status');
+  statusInd.className = 'tx-status-indicator ' + (tx.status || 'approved');
+  statusInd.textContent = tx.status || 'approved';
+
+  const imgEl = document.getElementById('dtx-image');
+  const imgLbl = document.getElementById('dtx-image-label');
+  if (tx.receiptUrl) {
+    imgEl.src = tx.receiptUrl;
+    imgEl.style.display = 'block';
+    imgLbl.style.display = 'block';
+  } else {
+    imgEl.style.display = 'none';
+    imgLbl.style.display = 'none';
+  }
+
+  openModal('modal-tx-detail');
+}
+
+// ── GROUP JOINING & CREATION ──
+function openCreateGroupModal() {
+  // Clear inputs
+  document.getElementById('cg-name').value = '';
+  document.getElementById('cg-amount').value = '';
+  openModal('modal-create-group');
+}
+
+function submitCreateGroup() {
+  const name = document.getElementById('cg-name').value.trim();
+  const amount = parseFloat(document.getElementById('cg-amount').value);
+  const interval = document.getElementById('cg-interval').value;
+  const limit = parseInt(document.getElementById('cg-limit').value);
+
+  if (!name || isNaN(amount) || amount <= 0) {
+    showToast('Please enter valid group name and contribution');
+    return;
+  }
+
+  const generatedId = 'QUB-' + Math.floor(1000 + Math.random() * 9000).toString(16).toUpperCase();
+
+  const newGroup = {
+    id: generatedId,
+    name: name,
+    amount: amount,
+    interval: interval,
+    maxMembers: limit,
+    members: [state.activeUser],
+    payoutsClaimed: [],
+    organizer: state.activeUser,
+    status: 'active',
+    joinCode: generatedId
+  };
+
+  state.groups.push(newGroup);
+  saveToLocalStorage();
+  closeModal('modal-create-group');
+  showToast(`Savings Circle "${name}" created successfully! Code: ${generatedId}`);
+  syncDOM();
+}
+
+function openJoinGroupModal() {
+  document.getElementById('jg-code').value = '';
+  openModal('modal-join-group');
+}
+
+function submitJoinGroup() {
+  const code = document.getElementById('jg-code').value.trim().toUpperCase();
+  if (!code) {
+    showToast('Please enter access join code');
+    return;
+  }
+
+  const groupObj = state.groups.find(g => g.joinCode === code);
+  if (!groupObj) {
+    showToast('Circle code not found');
+    return;
+  }
+
+  if (groupObj.members.includes(state.activeUser)) {
+    showToast('You are already a member of this circle');
+    return;
+  }
+
+  if (groupObj.members.length >= groupObj.maxMembers) {
+    showToast('This circle is already at maximum capacity');
+    return;
+  }
+
+  groupObj.members.push(state.activeUser);
+  saveToLocalStorage();
+  closeModal('modal-join-group');
+  showToast(`Successfully joined "${groupObj.name}"!`);
+  syncDOM();
+}
+
+function joinGroupDirect(groupId) {
+  const groupObj = state.groups.find(g => g.id === groupId);
+  if (!groupObj) return;
+
+  if (groupObj.members.length >= groupObj.maxMembers) {
+    showToast('Circle capacity full');
+    return;
+  }
+
+  groupObj.members.push(state.activeUser);
+  saveToLocalStorage();
+  showToast(`Successfully joined "${groupObj.name}"!`);
+  syncDOM();
+}
+
+// ── HTML5 CANVAS WHEEL ENGINE ──
+let wheelCanvas = document.getElementById('wheel-canvas');
+let ctx = wheelCanvas.getContext('2d');
+let currentWheelMembers = [];
+let startAngle = 0;
+let arc = 0;
+let spinTimeout = null;
+let spinArcStart = 10;
+let spinTime = 0;
+let spinTimeTotal = 0;
+
+function setupWheelForSelectedGroup() {
+  const selectedGroupId = document.getElementById('draw-group-select').value;
+  const groupObj = state.groups.find(g => g.id === selectedGroupId);
+
+  const statusName = document.getElementById('wheel-status-name');
+  const statusDesc = document.getElementById('wheel-status-desc');
+
+  if (!selectedGroupId || !groupObj) {
+    currentWheelMembers = [];
+    statusName.textContent = 'No groups to draw';
+    statusDesc.textContent = 'Create or manage a group circle to run the draw wheel.';
+    drawWheel();
+    return;
+  }
+
+  // Draw members who haven't won a payout yet
+  currentWheelMembers = groupObj.members.filter(m => !groupObj.payoutsClaimed || !groupObj.payoutsClaimed.includes(m));
+
+  if (currentWheelMembers.length === 0) {
+    statusName.textContent = 'Cycle Completed!';
+    statusDesc.textContent = 'All members of this circle have received their payout.';
+  } else {
+    statusName.textContent = `${groupObj.name} Pool`;
+    statusDesc.textContent = `${currentWheelMembers.length} members remaining in this draw round. Click Spin below.`;
+  }
+
+  arc = Math.PI / (currentWheelMembers.length / 2);
+  drawWheel();
+}
+
+function drawWheel() {
+  ctx.clearRect(0,0,280,280);
+  
+  if (currentWheelMembers.length === 0) {
+    // Empty wheel design
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(140, 140, 125, 0, 2*Math.PI);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+    ctx.font = '600 13px Outfit';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Wheel Empty", 140, 140);
+    return;
+  }
+
+  let outsideRadius = 125;
+  let textRadius = 85;
+  let insideRadius = 25;
+
+  ctx.strokeStyle = "#121216";
+  ctx.lineWidth = 1;
+
+  for(let i = 0; i < currentWheelMembers.length; i++) {
+    let angle = startAngle + i * arc;
+    // Alternate gold shades for premium luxury contrast
+    ctx.fillStyle = i % 2 === 0 ? "#D4AF37" : "#8c701d";
+
+    ctx.beginPath();
+    ctx.arc(140, 140, outsideRadius, angle, angle + arc, false);
+    ctx.arc(140, 140, insideRadius, angle + arc, angle, true);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    // Text rendering setup
+    ctx.fillStyle = i % 2 === 0 ? "#0b0b0d" : "#f0f0f5";
+    ctx.translate(140 + Math.cos(angle + arc / 2) * textRadius, 
+                  140 + Math.sin(angle + arc / 2) * textRadius);
+    ctx.rotate(angle + arc / 2 + Math.PI / 2);
+    ctx.font = '700 12px Outfit';
+    ctx.textAlign = "center";
+    
+    // Truncate name
+    let displayName = currentWheelMembers[i].split(' ')[0];
+    ctx.fillText(displayName, 0, 0);
+    ctx.restore();
+  }
+
+  // Draw Center Cap
+  ctx.fillStyle = "#121216";
+  ctx.beginPath();
+  ctx.arc(140, 140, insideRadius, 0, 2*Math.PI, false);
+  ctx.fill();
+  ctx.strokeStyle = "#D4AF37";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Small inner gold star center
+  ctx.fillStyle = "#D4AF37";
+  ctx.beginPath();
+  ctx.arc(140, 140, 8, 0, 2*Math.PI, false);
+  ctx.fill();
+}
+
+function spinWheel() {
+  if (currentWheelMembers.length === 0) {
+    showToast('Draw wheel is empty!');
+    return;
+  }
+  
+  // Disable spin button during action
+  document.getElementById('btn-spin-wheel').disabled = true;
+
+  // Add glow pulse to wheel
+  wheelCanvas.classList.add('spinning');
+
+  spinArcStart = Math.random() * 10 + 10;
+  spinTime = 0;
+  spinTimeTotal = Math.random() * 3000 + 4000;
+  
+  // Last played angle boundary to prevent excessive sound firing
+  lastTickAngleIndex = -1;
+  
+  rotateWheel();
+}
+
+let lastTickAngleIndex = -1;
+
+function rotateWheel() {
+  spinTime += 30;
+  if(spinTime >= spinTimeTotal) {
+    stopRotateWheel();
+    return;
+  }
+  
+  let spinAngle = spinArcStart - easeOut(spinTime, 0, spinArcStart, spinTimeTotal);
+  startAngle += (spinAngle * Math.PI / 180);
+  drawWheel();
+
+  // Tick Sound Synthesis based on segments
+  // Arrow pointing at top center (3 * PI / 2)
+  let degrees = startAngle * 180 / Math.PI + 90;
+  let ardeg = arc * 180 / Math.PI;
+  let index = Math.floor((360 - (degrees % 360)) / ardeg) % currentWheelMembers.length;
+  
+  if (index !== lastTickAngleIndex) {
+    playTickSound(650, 0.03, 'triangle');
+    lastTickAngleIndex = index;
+  }
+
+  spinTimeout = setTimeout(rotateWheel, 30);
+}
+
+function stopRotateWheel() {
+  clearTimeout(spinTimeout);
+  document.getElementById('btn-spin-wheel').disabled = false;
+  wheelCanvas.classList.remove('spinning');
+
+  let degrees = startAngle * 180 / Math.PI + 90;
+  let ardeg = arc * 180 / Math.PI;
+  let index = Math.floor((360 - (degrees % 360)) / ardeg) % currentWheelMembers.length;
+
+  const winner = currentWheelMembers[index];
+  const selectedGroupId = document.getElementById('draw-group-select').value;
+  const groupObj = state.groups.find(g => g.id === selectedGroupId);
+
+  if (!groupObj) return;
+
+  // Add payout entry into ledger
+  const poolSum = groupObj.members.length * groupObj.amount;
+  const newTx = {
+    id: 'tx-' + Date.now(),
+    groupId: groupObj.id,
+    groupName: groupObj.name,
+    user: winner,
+    amount: poolSum,
+    type: 'payout',
+    status: 'approved',
+    refCode: 'DRAW-' + groupObj.joinCode,
+    date: new Date().toLocaleDateString('en-ET', { day: 'numeric', month: 'short', year: 'numeric' }),
+    receiptUrl: ''
+  };
+
+  state.transactions.push(newTx);
+  if (!groupObj.payoutsClaimed) groupObj.payoutsClaimed = [];
+  groupObj.payoutsClaimed.push(winner);
+  saveToLocalStorage();
+
+  // Synthesis Celebration Sound
+  playTickSound(523.25, 0.15, 'sine'); // C5
+  setTimeout(() => playTickSound(659.25, 0.15, 'sine'), 150); // E5
+  setTimeout(() => playTickSound(783.99, 0.4, 'sine'), 300); // G5
+
+  // Fire Celebration Confetti overlays
+  fireConfettiOverlay();
+
+  document.getElementById('wheel-status-name').innerHTML = `🎉 Winner: <span>${winner}</span>`;
+  document.getElementById('wheel-status-desc').textContent = `Received round payout pool of ETB ${poolSum.toLocaleString()}! Ledger entry created.`;
+
+  syncDOM();
+}
+
+function easeOut(t, b, c, d) {
+  let ts = (t /= d) * t;
+  let tc = ts * t;
+  return b + c * (tc + -3 * ts + 3 * t);
+}
+
+// ── CUSTOM INLINE CONFETTI OVERLAY ENGINE ──
+let confettiActive = false;
+let confettiParticles = [];
+let confettiColors = ['#D4AF37', '#8c701d', '#FAF6EE', '#f3df8a', '#cca625'];
+
+function fireConfettiOverlay() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.display = 'block';
+
+  confettiParticles = [];
+  for (let i = 0; i < 120; i++) {
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * canvas.height,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      tilt: Math.random() * 10 - 5,
+      tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+      tiltAngle: 0
+    });
+  }
+
+  confettiActive = true;
+  requestAnimationFrame(drawConfettiFrame);
+  setTimeout(() => {
+    confettiActive = false;
+    canvas.style.display = 'none';
+  }, 4000);
+}
+
+function drawConfettiFrame() {
+  if (!confettiActive) return;
+  const canvas = document.getElementById('confetti-canvas');
+  const cCtx = canvas.getContext('2d');
+  cCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+  confettiParticles.forEach((p, idx) => {
+    p.tiltAngle += p.tiltAngleIncremental;
+    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+    p.x += Math.sin(p.tiltAngle);
+    p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+    cCtx.beginPath();
+    cCtx.lineWidth = p.r;
+    cCtx.strokeStyle = p.color;
+    cCtx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+    cCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+    cCtx.stroke();
+
+    // Reset particles reaching bottom
+    if (p.y > canvas.height) {
+      confettiParticles[idx] = {
+        x: Math.random() * canvas.width,
+        y: -20,
+        r: p.r,
+        d: p.d,
+        color: p.color,
+        tilt: p.tilt,
+        tiltAngleIncremental: p.tiltAngleIncremental,
+        tiltAngle: p.tiltAngle
+      };
+    }
+  });
+
+  requestAnimationFrame(drawConfettiFrame);
+}
+
+// ── TOAST NOTIFICATIONS ──
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+// ── SERVICE WORKER REGISTRATION ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    console.log('iqqub SW registered:', reg.scope);
+  }).catch(err => console.log('SW registration failed:', err));
+}
+
+// ── SIDEBAR LINK SYNC ──
+function syncSidebarLinks(viewId) {
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.classList.toggle('active', link.dataset.view === viewId);
+  });
+}
+
+// Patch goToView to also sync sidebar
+const _origGoToView = goToView;
+goToView = function(viewId) {
+  _origGoToView(viewId);
+  syncSidebarLinks(viewId);
+};
+
+</script>
+</div><!-- /app-shell -->
+</body>
+</html>

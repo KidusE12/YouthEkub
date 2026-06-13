@@ -1,0 +1,14 @@
+{
+  "name": "iqqub — Modern Rotating Savings & Trust",
+  "short_name": "iqqub",
+  "description": "Youth-driven Ekub platform for transparent, community-based rotating savings.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0b0d",
+  "theme_color": "#D4AF37",
+  "orientation": "any",
+  "icons": [
+    { "src": "logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
